@@ -9,6 +9,49 @@ The following gives an overview of the changes compared to the previous releases
 complete, many more internal or minor changes were made, but we tried to only list those changes
 which we think might affect some users directly.
 
+## [0.58.0](https://github.com/Nemocas/Nemo.jl/releases/tag/v0.58.0) - 2026-11-28
+
+### Breaking changes
+
+> [!CAUTION]
+> These changes break compatibility from previous versions!
+
+#### New or extended functionality
+
+- [#2471](https://github.com/Nemocas/Nemo.jl/pull/2471) Allow converting p-adic numbers into q-adic fields
+
+#### Miscellaneous changes
+
+- [#2483](https://github.com/Nemocas/Nemo.jl/pull/2483) Add is_prime_power
+
+### New or extended functionality
+
+- [#2347](https://github.com/Nemocas/Nemo.jl/pull/2347) Support `rank` for Julia matrices over `ZZ` and `QQ`
+- [#2474](https://github.com/Nemocas/Nemo.jl/pull/2474) Add `is_imaginary` for complex balls
+- [#2480](https://github.com/Nemocas/Nemo.jl/pull/2480) Make `is_zero_entry` allocation-free for `ZZModMatrix`
+
+### Performance improvements or improved testing
+
+- [#2441](https://github.com/Nemocas/Nemo.jl/pull/2441) Speed up products of FLINT matrices with vectors
+
+### Fixed bugs that returned incorrect results
+
+- [#2373](https://github.com/Nemocas/Nemo.jl/pull/2373) Fix `FqField` coercion of polynomials over other fields
+- [#2485](https://github.com/Nemocas/Nemo.jl/pull/2485) `is_square` and `is_square_with_sqrt` of inexact zero `QQ` and `ZZ` relative power series now agree with `sqrt`
+- [#2485](https://github.com/Nemocas/Nemo.jl/pull/2485) `sqrt` of a `ZZ` relative power series of odd valuation now throws instead of returning a wrong root
+- [#2485](https://github.com/Nemocas/Nemo.jl/pull/2485) Square roots of FLINT relative power series now have the right precision: `ceil(n/2)` for `O(x^n)`, and no terms beyond it over fields
+- [#2492](https://github.com/Nemocas/Nemo.jl/pull/2492) Return the embedding from `embed(::fpField, ::fqPolyRepField)`
+
+### Fixed bugs that resulted in unexpected errors
+
+- [#2466](https://github.com/Nemocas/Nemo.jl/pull/2466) Fix `add!`, `sub!`, and `mul!` for `ArbMatrix`
+- [#2482](https://github.com/Nemocas/Nemo.jl/pull/2482) Fix `^` with `typemin(Int)` exponents
+
+### Other fixed bugs
+
+- [#2455](https://github.com/Nemocas/Nemo.jl/pull/2455) Fix eigenvalue multiplicities for complex ball output
+- [#2470](https://github.com/Nemocas/Nemo.jl/pull/2470) Treat balls containing zero as non-units
+
 ## [0.57.2](https://github.com/Nemocas/Nemo.jl/releases/tag/v0.57.2) - 2026-11-02
 
 ### New or extended functionality
