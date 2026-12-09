@@ -89,6 +89,16 @@ jobs:
           version: '1.10'
       - uses: julia-actions/cache@v3
       - uses: julia-actions/julia-buildpkg@v1
+      - name: Prepare building docs
+        run: |
+          julia --color=yes --project=docs/ -e 'using Pkg; Pkg.develop(PackageSpec(path=pwd()))'
+          julia --color=yes --project=docs/ -e 'using Pkg; Pkg.instantiate()'
+      - name: Build docs (HTML)
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          DOCUMENTER_KEY: ${{ secrets.DOCUMENTER_KEY }}
+        run: |
+          julia --color=yes --project=docs/ docs/make.jl --nodoctests
       - name: Install TeX
         run: |
               sudo apt-get update
@@ -104,14 +114,7 @@ jobs:
               fontconfig \
               fonts-dejavu-core \
               fonts-dejavu-extra
-      - name: Prepare building docs
-        run: |
-          julia --color=yes --project=docs/ -e 'using Pkg; Pkg.develop(PackageSpec(path=pwd()))'
-          julia --color=yes --project=docs/ -e 'using Pkg; Pkg.instantiate()'
-      - name: Build docs
-        env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          DOCUMENTER_KEY: ${{ secrets.DOCUMENTER_KEY }}
+      - name: Build docs (PDF)
         run: |
           julia --color=yes --project=docs/ docs/make.jl --pdf --nodoctests
       - name: Upload PDF
