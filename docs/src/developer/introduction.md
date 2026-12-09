@@ -1,9 +1,3 @@
-```@meta
-CurrentModule = Nemo
-CollapsedDocStrings = true
-DocTestSetup = Nemo.doctestsetup()
-```
-
 # Introduction to Nemo development
 
 ## Relationship to AbstractAlgebra.jl

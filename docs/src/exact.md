@@ -1,9 +1,3 @@
-```@meta
-CurrentModule = Nemo
-CollapsedDocStrings = true
-DocTestSetup = Nemo.doctestsetup()
-```
-
 # [Exact real and complex numbers](@id exact_real_complex)
 
 Exact real and complex numbers are provided by FLINT.
