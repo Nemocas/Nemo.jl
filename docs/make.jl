@@ -19,6 +19,7 @@ makedocs(
          clean = true,
          checkdocs = :none,
          doctest = run_doctests,
+         meta = Nemo.docmeta(),
          pages    = [
                      "index.md",
                      "about.md",

@@ -1,9 +1,3 @@
-```@meta
-CurrentModule = Nemo
-CollapsedDocStrings = true
-DocTestSetup = Nemo.doctestsetup()
-```
-
 # Conventions
 
 AbstractAlgebra and Nemo have adopted a number of conventions to help maintain

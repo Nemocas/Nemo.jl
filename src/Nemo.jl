@@ -723,6 +723,16 @@ function doctestsetup()
   return :(using Nemo)
 end
 
+# Defaults for the `@meta` settings of every documentation page, passed to
+# Documenter's `makedocs` and `doctest` so that no page has to repeat them.
+function docmeta()
+  return Dict(
+    :CurrentModule => Nemo,
+    :CollapsedDocStrings => true,
+    :DocTestSetup => doctestsetup(),
+  )
+end
+
 ################################################################################
 #
 #   Deprecations
