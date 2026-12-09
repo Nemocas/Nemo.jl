@@ -123,6 +123,16 @@ end
       @test s isa ZZRingElem
     end
 
+    # all residue classes of the low bits are reached when the range is
+    # wider than one limb (#2488)
+    rng = Random.Xoshiro(1234)
+    for r in (ZZ(0):ZZ(2)^65, ZZ(0):ZZ(2)^64 + 5, ZZ(7):ZZ(3)^50, ZZ(0):ZZ(2)^130)
+      @test sort!(unique([Int(mod(rand(rng, r), 4)) for _ in 1:400])) == 0:3
+    end
+    # the top bits are still distributed over the whole range
+    r = ZZ(0):ZZ(2)^65
+    @test sort!(unique([Int(div(rand(rng, r), ZZ(2)^63)) for _ in 1:400])) == 0:3
+
     r = ZZ(-4):ZZ(2):ZZ(10)
     rg = Random.RangeGenerator(r)
     for _ in 1:10
