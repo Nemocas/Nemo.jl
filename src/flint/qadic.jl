@@ -516,7 +516,7 @@ function _qadic_char2_sqrt(a::QadicFieldElem, data::Qadic2SqrtPrecomp)
   z.parent = ctx
 
   GC.@preserve data begin
-    res = Bool(@ccall libflint._qadic_char2_sqrt_with_precomp(z::Ref{QadicFieldElem}, a::Ref{QadicFieldElem}, ctx::Ref{QadicField}, data.ptr::Ptr{Cvoid})::Cint)
+    res = Bool(@ccall libflint._qadic_char2_sqrt_with_precomp(z::Ref{QadicFieldElem}, a::Ref{QadicFieldElem}, ctx::Ref{QadicField}, data.ptr::Ptr{FlintC.struct_qadic2_sqrt_precomp})::Cint)
   end
   # A unit known mod 2^n has its root determined only mod 2^(n-1), so drop
   # the last digit: FLINT computes to whatever precision z has.

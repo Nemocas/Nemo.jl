@@ -20,7 +20,9 @@ is_square(a::Ref{<:FlintMatElem}) = nrows(a) == ncols(a)
 
 _entries(a::FlintMatElem) = a.entries
 _entries(a::Ref{T}) where {T <: FlintMatElem} = _entries(a[]::T)
-_entries(a::Ptr{<:FlintMatElem}) = _unsafe_load_field(a, Val(:entries))
+_entries(a::Ptr{T}) where {T <: FlintMatElem} = _entries_type(T)(_unsafe_load_field(a, Val(:entries)))
+
+_entries_type(::Type{T}) where {T <: FlintMatElem} = Base.promote_op(_entries, T)
 
 _stride(a::FlintMatElem) = a.stride
 _stride(a::Ref{T}) where {T <: FlintMatElem} = _stride(a[]::T)
@@ -31,6 +33,8 @@ _stride(a::Ptr{<:FlintMatElem}) = _unsafe_load_field(a, Val(:stride))
 # For FqMatrix it depends on the base ring, so there is none for the type:
 # `_entry_size(::FqField)` gives it, FqMatrix has a `mat_entry_ptr` method of
 # its own and no entry pointers through a `Ref` or `Ptr`.
+_entry_size(::Type{T}) where {T <: FlintMatElem} = sizeof(eltype(_cfieldtype(T, :entries)))
+
 function mat_entry_ptr(A::TypeOrPtr{T}, i::Int, j::Int) where {T <: FlintMatElem}
   return _entries(A) + ((i - 1) * _stride(A) + (j - 1)) * _entry_size(T)
 end
@@ -70,8 +74,10 @@ for T in [zzModMatrix, fpMatrix]
   end
 end
 
+# The words after the window header belong to the ring, e.g. the modulus
+# of an `nmod_mat`.
 function _set_ring!(z::FqMatrix, x::FqMatrix)
-  z.opaque = x.opaque
+  _copy_union_words!(z, x; from = 5)
   z.base_ring = x.base_ring
   return z
 end
@@ -195,7 +201,7 @@ function _very_unsafe_convert(::Type{S}, a::Vector, m::TypeOrPtr{T}; row::Bool) 
   # the matrix owns nothing, the returned vector holds its entries
   M = Nemo.@new_struct(S)
   Me = @inline _pack_entries(a)
-  M.entries = reinterpret(fieldtype(S, :entries), pointer(Me))
+  M.entries = reinterpret(_entries_type(S), pointer(Me))
   if row
     M.r = 1
     M.c = length(a)
