@@ -1133,5 +1133,10 @@ end
   @test C == b * A
   mul!(C, A, b)
   @test C == b * A
+
+  C = R[1 2; 3 4]
+  expected = C + A*b
+  @test addmul!(C, A, b) === C
+  @test C == expected
 end
 
