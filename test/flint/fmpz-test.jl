@@ -612,6 +612,16 @@ end
 
   @test cmpabs(a, b) == 1
 
+  # cmpabs for Int, including typemin(Int) where abs overflows
+  @test cmpabs(-12, 5) == 1
+  @test cmpabs(5, -12) == -1
+  @test cmpabs(-7, 7) == 0
+  @test cmpabs(typemin(Int), 0) == 1
+  @test cmpabs(0, typemin(Int)) == -1
+  @test cmpabs(typemin(Int), typemax(Int)) == 1
+  @test cmpabs(typemax(Int), typemin(Int)) == -1
+  @test cmpabs(typemin(Int), typemin(Int)) == 0
+
   @test cmp(a, b) == -1
 
   @test ZZRingElem(2) < 47632748687326487326487326487326
