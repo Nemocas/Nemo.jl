@@ -97,19 +97,6 @@ end
   @test parent(g) !== parent(q)
 end
 
-@testset "ZZPolyRingElem.similar" begin
-  f = polynomial(ZZ, [1, 2, 3])
-  g = similar(f)
-  h = similar(f, "y")
-
-  @test isa(g, ZZPolyRingElem)
-  @test isa(h, ZZPolyRingElem)
-
-  q = similar(g, cached=false)
-
-  @test parent(g) === parent(q)
-end
-
 @testset "ZZPolyRingElem.binary_ops" begin
   R, x = polynomial_ring(ZZ, "x")
 

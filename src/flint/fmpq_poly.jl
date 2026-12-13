@@ -68,23 +68,6 @@ Base.copy(f::QQPolyRingElem) = parent(f)(f)
 
 ###############################################################################
 #
-#   Similar
-#
-###############################################################################
-
-function similar(f::PolyRingElem, R::QQField, s::Symbol=var(parent(f)); cached::Bool=true)
-  z = QQPolyRingElem()
-  if base_ring(f) === R && s == var(parent(f)) && f isa QQPolyRingElem
-    # steal parent in case it is not cached
-    z.parent = parent(f)
-  else
-    z.parent = QQPolyRing(R, s, cached)
-  end
-  return z
-end
-
-###############################################################################
-#
 #   polynomial constructor
 #
 ###############################################################################
@@ -138,8 +121,8 @@ end
 for T in [Integer, ZZRingElem, Rational, QQFieldElem]
   for (jop, cop) in ((:+,:add!), (:-,:sub!), (:*,:mul!))
     @eval begin
-      $jop(a::QQPolyRingElem, b::$T) = $cop(similar(a), a, b)
-      $jop(a::$T, b::QQPolyRingElem) = $cop(similar(b), a, b)
+      $jop(a::QQPolyRingElem, b::$T) = $cop(parent(a)(), a, b)
+      $jop(a::$T, b::QQPolyRingElem) = $cop(parent(b)(), a, b)
     end
   end
 end

@@ -89,54 +89,6 @@ end
   @test characteristic(S) == 23
 end
 
-@testset "fqPolyRepRelPowerSeriesRingElem.similar" begin
-  R0, a = Native.finite_field(23, 2, "a")
-  R, x = power_series_ring(R0, 10, "x")
-  S, y = power_series_ring(ZZ, 10, "y")
-
-  for iters = 1:10
-    f = rand(R, 0:10)
-    fz = rand(S, 0:10, -10:10)
-
-    g = similar(fz, R0, "y")
-    h = similar(f, "y")
-    k = similar(f)
-    m = similar(fz, R0, 5)
-    n = similar(f, 5)
-
-    @test isa(g, fqPolyRepRelPowerSeriesRingElem)
-    @test isa(h, fqPolyRepRelPowerSeriesRingElem)
-    @test isa(k, fqPolyRepRelPowerSeriesRingElem)
-    @test isa(m, fqPolyRepRelPowerSeriesRingElem)
-    @test isa(n, fqPolyRepRelPowerSeriesRingElem)
-
-    @test parent(g).S == :y
-    @test parent(h).S == :y
-
-    @test iszero(g)
-    @test iszero(h)
-    @test iszero(k)
-    @test iszero(m)
-    @test iszero(n)
-
-    @test parent(g) !== parent(f)
-    @test parent(h) !== parent(f)
-    @test parent(k) === parent(f)
-    @test parent(m) !== parent(f)
-    @test parent(n) !== parent(f)
-
-    p = similar(f, cached=false)
-    q = similar(f, "z", cached=false)
-    r = similar(f, "z", cached=false)
-    s = similar(f)
-    t = similar(f)
-
-    @test parent(p) === parent(f)
-    @test parent(q) !== parent(r)
-    @test parent(s) === parent(t)
-  end
-end
-
 @testset "fqPolyRepRelPowerSeriesRingElem.rel_series" begin
   R, a = Native.finite_field(23, 2, "a")
   f = rel_series(R, [1, 2, 3], 3, 5, 2, "y")

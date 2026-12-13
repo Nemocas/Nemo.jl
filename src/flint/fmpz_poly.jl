@@ -65,23 +65,6 @@ end
 
 ###############################################################################
 #
-#   Similar and zero
-#
-###############################################################################
-
-function similar(f::PolyRingElem, R::ZZRing, s::Symbol=var(parent(f)); cached::Bool=true)
-  z = ZZPolyRingElem()
-  if base_ring(f) === R && s == var(parent(f)) && f isa ZZPolyRingElem
-    # steal parent in case it is not cached
-    z.parent = parent(f)
-  else
-    z.parent = ZZPolyRing(R, s, cached)
-  end
-  return z
-end
-
-###############################################################################
-#
 #   polynomial constructor
 #
 ###############################################################################
@@ -135,8 +118,8 @@ end
 for T in [Integer, ZZRingElem]
   for (jop, cop) in ((:+,:add!), (:-,:sub!), (:*,:mul!))
     @eval begin
-      $jop(a::ZZPolyRingElem, b::$T) = $cop(similar(a), a, b)
-      $jop(a::$T, b::ZZPolyRingElem) = $cop(similar(b), a, b)
+      $jop(a::ZZPolyRingElem, b::$T) = $cop(parent(a)(), a, b)
+      $jop(a::$T, b::ZZPolyRingElem) = $cop(parent(b)(), a, b)
     end
   end
 end

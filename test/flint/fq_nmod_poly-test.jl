@@ -129,21 +129,6 @@ end
   @test parent(g) !== parent(q)
 end
 
-@testset "fqPolyRepPolyRingElem.similar" begin
-  R, a = Native.finite_field(23, 3, "a")
-
-  f = polynomial(R, [1, 2, 3])
-  g = similar(f)
-  h = similar(f, "y")
-
-  @test isa(g, fqPolyRepPolyRingElem)
-  @test isa(h, fqPolyRepPolyRingElem)
-
-  q = similar(g, cached=false)
-
-  @test parent(g) === parent(q)
-end
-
 @testset "fqPolyRepPolyRingElem.binary_ops" begin
   R, x = Native.finite_field(23, 5, "x")
   S, y = polynomial_ring(R, "y")

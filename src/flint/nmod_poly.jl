@@ -95,23 +95,6 @@ end
 
 ###############################################################################
 #
-#   Similar
-#
-###############################################################################
-
-function similar(f::PolyRingElem, R::zzModRing, s::Symbol=var(parent(f)); cached::Bool=true)
-  z = zzModPolyRingElem(modulus(R))
-  if base_ring(f) === R && s == var(parent(f)) && f isa zzModPolyRingElem
-    # steal parent in case it is not cached
-    z.parent = parent(f)
-  else
-    z.parent = zzModPolyRing(R, s, cached)
-  end
-  return z
-end
-
-###############################################################################
-#
 #   polynomial constructor
 #
 ###############################################################################
