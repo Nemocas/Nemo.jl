@@ -621,15 +621,8 @@ end
 ################################################################################
 
 function cmpabs(a::Int, b::Int)
-  a = abs(a)
-  b = abs(b)
-  if a > b
-    return 1
-  elseif a == b
-    return 0
-  else
-    return -1
-  end
+  # compare as unsigned, since abs(typemin(Int)) overflows to typemin(Int)
+  return cmp(unsigned(abs(a)), unsigned(abs(b)))
 end
 
 function evaluate(f::QQPolyRingElem, a::AbsSimpleNumFieldElem)
