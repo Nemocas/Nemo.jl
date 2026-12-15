@@ -7,13 +7,10 @@ const render_pdf = "--pdf" in ARGS
 const run_doctests = !("--nodoctests" in ARGS)
 
 makedocs(
-         format = [
-            Documenter.HTML(;
+         format = render_pdf ? Documenter.LaTeX() : Documenter.HTML(;
                 size_threshold_warn = 204800,
                 size_threshold = 409600,
             ),
-            (render_pdf ? (Documenter.LaTeX(),) : ())...,
-         ],
          sitename = "Nemo.jl",
          modules = [Nemo, AbstractAlgebra],
          clean = true,
@@ -68,7 +65,8 @@ if get(ENV, "GITHUB_ACTOR", "") == "dependabot[bot]"
   should_push_preview = false
 end
 
-deploydocs(
+# the PDF is not deployed, CI uploads it as an artifact
+render_pdf || deploydocs(
            repo   = "github.com/Nemocas/Nemo.jl.git",
            target = "build",
            push_preview = should_push_preview
