@@ -1,9 +1,3 @@
-```@meta
-CurrentModule = Nemo
-CollapsedDocStrings = true
-DocTestSetup = Nemo.doctestsetup()
-```
-
 # Parent objects
 
 ## The use of parent objects in Nemo

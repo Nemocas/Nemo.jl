@@ -1,9 +1,3 @@
-```@meta
-CurrentModule = Nemo
-CollapsedDocStrings = true
-DocTestSetup = Nemo.doctestsetup()
-```
-
 # Galois fields
 
 Nemo allows the creation of Galois fields of the form $\mathbb{Z}/p\mathbb{Z}$ for a

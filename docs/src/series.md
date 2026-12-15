@@ -1,9 +1,3 @@
-```@meta
-CurrentModule = Nemo
-CollapsedDocStrings = true
-DocTestSetup = Nemo.doctestsetup()
-```
-
 # Power series and Laurent series
 
 Nemo allows the creation of capped relative and absolute power series over any computable
