@@ -109,26 +109,6 @@ characteristic(::QQAbsPowerSeriesRing) = 0
 
 ###############################################################################
 #
-#   Similar
-#
-###############################################################################
-
-function similar(f::AbsPowerSeriesRingElem, R::QQField, max_prec::Int,
-    s::Symbol=var(parent(f)); cached::Bool=true)
-  z = QQAbsPowerSeriesRingElem()
-  if base_ring(f) === R && s == var(parent(f)) &&
-    f isa QQAbsPowerSeriesRingElem && max_precision(parent(f)) == max_prec
-    # steal parent in case it is not cached
-    z.parent = parent(f)
-  else
-    z.parent = QQAbsPowerSeriesRing(max_prec, s, cached)
-  end
-  z.prec = max_prec
-  return z
-end
-
-###############################################################################
-#
 #   abs_series constructor
 #
 ###############################################################################

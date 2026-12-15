@@ -113,21 +113,6 @@ end
   @test deepcopy(h) == h
 end
 
-@testset "FqPolyRingElem.similar" begin
-  R, a = finite_field(23, 3, "a")
-
-  f = polynomial(R, [1, 2, 3])
-  g = similar(f)
-  h = similar(f, "y")
-
-  @test isa(g, FqPolyRingElem)
-  @test isa(h, FqPolyRingElem)
-
-  q = similar(g, cached=false)
-
-  @test parent(g) === parent(q)
-end
-
 @testset "FqPolyRingElem.binary_ops" begin
   R, x = finite_field(ZZRingElem(23), 5, "x")
   S, y = polynomial_ring(R, "y")

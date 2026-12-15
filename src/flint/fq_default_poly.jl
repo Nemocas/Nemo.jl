@@ -64,23 +64,6 @@ function deepcopy_internal(a::FqPolyRingElem, dict::IdDict)
   return z
 end
 
-###############################################################################
-#
-#   Similar
-#
-###############################################################################
-
-function similar(f::PolyRingElem, R::FqField, s::Symbol=var(parent(f)); cached::Bool=true)
-  z = FqPolyRingElem(R)
-  if base_ring(f) === R && s == var(parent(f)) && f isa FqPolyRingElem
-    # steal parent in case it is not cached
-    z.parent = parent(f)
-  else
-    z.parent = FqPolyRing(R, s, cached)
-  end
-  return z
-end
-
 ################################################################################
 #
 #  Unary operations
