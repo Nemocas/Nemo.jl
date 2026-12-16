@@ -3304,14 +3304,12 @@ function rand(rng::AbstractRNG, a::ZZRingElemUnitRange)
   s = ZZRingElem(0)
   c = (8 * sizeof(Base.GMP.Limb))
   while true
-    s = ZZRingElem(0)
+    # draw the `high` top bits first (at most `mask`), then append `nl` full
+    # random limbs below them
+    s = ZZRingElem(high > 0 ? rand(rng, 0:Base.GMP.Limb(mask)) : 0)
     for i = 1:nl
       @ccall libflint.fmpz_mul_2exp(s::Ref{ZZRingElem}, s::Ref{ZZRingElem}, c::Int)::Nothing
       add!(s, s, rand(rng, Base.GMP.Limb))
-    end
-    if high > 0
-      s = s << high
-      s += rand(rng, 0:Base.GMP.Limb(mask))
     end
     if s <= m
       break
