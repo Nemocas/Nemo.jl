@@ -400,10 +400,24 @@ end
 @testset "ZZMatrix.adhoc_exact_division" begin
   S = matrix_space(ZZ, 3, 3)
 
-  A = S([ZZRingElem(2) 3 5; 1 4 7; 9 6 3])
+  A = S([ZZ(-2) 0 5; 1 ZZ(2)^150 7; 9 6 3])
 
   @test divexact(5*A, 5) == A
   @test divexact(12*A, ZZRingElem(12)) == A
+
+  big_divisor = ZZ(2)^130 + 2
+  for d in (5, ZZ(5), big(5), big_divisor, -big_divisor)
+    B = d * A
+    @test B / d == A
+    @test divexact(B, d; check=false) == A
+    B[3, 3] += 1
+    @test_throws ArgumentError B / d
+  end
+  @test_throws ArgumentError A / 2
+  @test_throws ArgumentError A / ZZ(2)
+  @test_throws DivideError A / 0
+  @test_throws DivideError A / ZZ(0)
+  @test view(big_divisor * A, 1:2, 2:3) / big_divisor == A[1:2, 2:3]
 end
 
 @testset "ZZMatrix.gram" begin

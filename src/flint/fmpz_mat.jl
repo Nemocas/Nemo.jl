@@ -419,12 +419,44 @@ end
 ###############################################################################
 
 function divexact(x::ZZMatrix, y::Int; check::Bool=true)
+  check && return divexact(x, ZZRingElem(y))
   z = similar(x)
   @ccall libflint.fmpz_mat_scalar_divexact_si(z::Ref{ZZMatrix}, x::Ref{ZZMatrix}, y::Int)::Nothing
   return z
 end
 
-divexact(x::ZZMatrix, y::ZZRingElem; check::Bool=true) = divexact!(similar(x), x, y)
+function divexact(x::ZZMatrix, y::ZZRingElem; check::Bool=true)
+  check || return divexact!(similar(x), x, y)
+  iszero(y) && throw(DivideError())
+  z = similar(x)
+  is_unit(y) && return divexact!(z, x, y)
+
+  # Precompute a reciprocal only when it can be used for multiple entries.
+  if size(y) == 1 || length(x) <= 1
+    GC.@preserve x z for i in 1:nrows(x), j in 1:ncols(x)
+      q = mat_entry_ptr(z, i, j)
+      a = mat_entry_ptr(x, i, j)
+      exact = @ccall libflint.fmpz_divides(q::Ref{ZZRingElem}, a::Ref{ZZRingElem}, y::Ref{ZZRingElem})::Cint
+      iszero(exact) && throw(ArgumentError("Not an exact division"))
+    end
+    return z
+  end
+
+  preinv = Ref{fmpz_preinvn_struct}()
+  r = ZZRingElem()
+  @ccall libflint.fmpz_preinvn_init(preinv::Ref{fmpz_preinvn_struct}, y::Ref{ZZRingElem})::Nothing
+  GC.@preserve x z for i in 1:nrows(x), j in 1:ncols(x)
+    q = mat_entry_ptr(z, i, j)
+    a = mat_entry_ptr(x, i, j)
+    @ccall libflint.fmpz_fdiv_qr_preinvn(q::Ref{ZZRingElem}, r::Ref{ZZRingElem}, a::Ref{ZZRingElem}, y::Ref{ZZRingElem}, preinv::Ref{fmpz_preinvn_struct})::Nothing
+    if !iszero(r)
+      @ccall libflint.fmpz_preinvn_clear(preinv::Ref{fmpz_preinvn_struct})::Nothing
+      throw(ArgumentError("Not an exact division"))
+    end
+  end
+  @ccall libflint.fmpz_preinvn_clear(preinv::Ref{fmpz_preinvn_struct})::Nothing
+  return z
+end
 
 divexact(x::ZZMatrix, y::Integer; check::Bool=true) = divexact(x, ZZRingElem(y); check=check)
 
