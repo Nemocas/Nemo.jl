@@ -97,6 +97,12 @@ mutable struct ZZRingElem <: RingElem
   ZZRingElem(x::ZZRingElem) = x
 end
 
+struct fmpz_preinvn_struct
+  dinv::Ptr{UInt}
+  n::Int
+  norm::UInt
+end
+
 mutable struct fmpz_factor
   sign::Cint
   p::Ptr{ZZRingElem} # array of fmpz
