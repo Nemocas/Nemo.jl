@@ -1639,9 +1639,18 @@ function Solve._can_solve_internal_no_check(::Solve.HermiteFormTrait, A::ZZMatri
   return fl, sol, K
 end
 
-Base.reduce(::typeof(hcat), A::AbstractVector{ZZMatrix}) = AbstractAlgebra._hcat(A)
+# With `init` the matrices are concatenated behind `init`. Without these
+# methods the keyword selects the generic `reduce`, which concatenates the
+# matrices one at a time and thus copies a quadratic number of entries.
+function Base.reduce(::typeof(hcat), A::AbstractVector{ZZMatrix}; init = nothing)
+  init === nothing && return AbstractAlgebra._hcat(A)
+  return AbstractAlgebra._hcat(vcat(ZZMatrix[init], A))
+end
 
-Base.reduce(::typeof(vcat), A::AbstractVector{ZZMatrix}) = AbstractAlgebra._vcat(A)
+function Base.reduce(::typeof(vcat), A::AbstractVector{ZZMatrix}; init = nothing)
+  init === nothing && return AbstractAlgebra._vcat(A)
+  return AbstractAlgebra._vcat(vcat(ZZMatrix[init], A))
+end
 
 function Base.cat(A::ZZMatrix...;dims)
   @assert dims == (1,2) || isa(dims, Int)

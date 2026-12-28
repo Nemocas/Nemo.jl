@@ -1032,6 +1032,11 @@ end
   @test cat(A, A, dims = 1) == hcat(A, A)
   @test reduce(hcat, [A, A]) == hcat(A, A) # -> _hcat
   @test reduce(vcat, [A, A]) == vcat(A, A) # -> _vcat
+  @test reduce(hcat, [A, A]; init = A) == hcat(A, A, A)
+  @test reduce(vcat, [A, A]; init = A) == vcat(A, A, A)
+  @test reduce(hcat, ZZMatrix[]; init = zero_matrix(ZZ, 2, 0)) == zero_matrix(ZZ, 2, 0)
+  @test reduce(vcat, ZZMatrix[]; init = zero_matrix(ZZ, 0, 2)) == zero_matrix(ZZ, 0, 2)
+  @test reduce(vcat, [ZZ[1 2;] for i in 1:5]; init = zero_matrix(ZZ, 0, 2)) == ZZ[1 2; 1 2; 1 2; 1 2; 1 2]
   @test cat(A, A, dims = 2) == vcat(A, A)
   @test_throws ErrorException cat(A, A, dims = 3)
 
