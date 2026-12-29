@@ -1639,17 +1639,28 @@ function Solve._can_solve_internal_no_check(::Solve.HermiteFormTrait, A::ZZMatri
   return fl, sol, K
 end
 
-# With `init` the matrices are concatenated behind `init`. Without these
-# methods the keyword selects the generic `reduce`, which concatenates the
-# matrices one at a time and thus copies a quadratic number of entries.
-function Base.reduce(::typeof(hcat), A::AbstractVector{ZZMatrix}; init = nothing)
-  init === nothing && return AbstractAlgebra._hcat(A)
-  return AbstractAlgebra._hcat(vcat(ZZMatrix[init], A))
+# Allocate the result once for a full reduction. Let Base
+# handle dimensional reductions, which retain the reduced axes.
+function Base.reduce(::typeof(hcat), A::AbstractVector{ZZMatrix}; dims = :, kwargs...)
+  if dims isa Colon
+    isempty(kwargs) && return AbstractAlgebra._hcat(A)
+    init = get(kwargs, :init, nothing)
+    if init isa ZZMatrix && length(kwargs) == 1
+      return AbstractAlgebra._hcat(A; init)
+    end
+  end
+  return mapreduce(identity, hcat, A; dims, kwargs...)
 end
 
-function Base.reduce(::typeof(vcat), A::AbstractVector{ZZMatrix}; init = nothing)
-  init === nothing && return AbstractAlgebra._vcat(A)
-  return AbstractAlgebra._vcat(vcat(ZZMatrix[init], A))
+function Base.reduce(::typeof(vcat), A::AbstractVector{ZZMatrix}; dims = :, kwargs...)
+  if dims isa Colon
+    isempty(kwargs) && return AbstractAlgebra._vcat(A)
+    init = get(kwargs, :init, nothing)
+    if init isa ZZMatrix && length(kwargs) == 1
+      return AbstractAlgebra._vcat(A; init)
+    end
+  end
+  return mapreduce(identity, vcat, A; dims, kwargs...)
 end
 
 function Base.cat(A::ZZMatrix...;dims)
@@ -1686,12 +1697,17 @@ function Base.cat(A::ZZMatrix...;dims)
   return X
 end
 
-function AbstractAlgebra._vcat(A::AbstractVector{ZZMatrix})
-  allequal(ncols, A) || error("Matrices must have the same number of columns")
+function AbstractAlgebra._vcat(A::AbstractVector{ZZMatrix}; init::Union{Nothing, ZZMatrix} = nothing)
+  init !== nothing && isempty(A) && return init
 
-  M = zero_matrix(ZZ, sum(nrows, A; init = 0), ncols(first(A)))
+  n = ncols(init === nothing ? first(A) : init)
+  all(N -> ncols(N) == n, A) || error("Matrices must have the same number of columns")
 
-  s = 0
+  s = init === nothing ? 0 : nrows(init)
+  M = zero_matrix(ZZ, sum(nrows, A; init = s), n)
+  if init !== nothing && s > 0 && n > 0
+    M[1:s, 1:n] = init
+  end
   for N in A
     GC.@preserve M N begin
       if ncols(N) == 0
@@ -1713,12 +1729,17 @@ function AbstractAlgebra._vcat(A::AbstractVector{ZZMatrix})
 end
 
 
-function AbstractAlgebra._hcat(A::AbstractVector{ZZMatrix})
-  allequal(nrows, A) || error("Matrices must have the same number of rows")
+function AbstractAlgebra._hcat(A::AbstractVector{ZZMatrix}; init::Union{Nothing, ZZMatrix} = nothing)
+  init !== nothing && isempty(A) && return init
 
-  M = zero_matrix(ZZ, nrows(first(A)), sum(ncols, A; init = 0))
+  m = nrows(init === nothing ? first(A) : init)
+  all(N -> nrows(N) == m, A) || error("Matrices must have the same number of rows")
 
-  s = 0
+  s = init === nothing ? 0 : ncols(init)
+  M = zero_matrix(ZZ, m, sum(ncols, A; init = s))
+  if init !== nothing && m > 0 && s > 0
+    M[1:m, 1:s] = init
+  end
   for N in A
     GC.@preserve M N begin
       if ncols(N) == 0
