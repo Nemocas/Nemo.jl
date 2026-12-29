@@ -424,9 +424,24 @@ end
 
   for f in [[x^n - 2 for n in (1, 2, 3, 5, 6, 12)]; 3*x^3 + x + 1//2]
     L, b = number_field(f, "b"; cached = false)
-    for c in (b, b^2, b^3 - b^2//2 + 3, b^4 - 5*b^2)
+    for c in (b, b^2, b^3 - b^2//2 + 3, b^4 - 5*b^2, ZZ(2)^100 * b^6 // 3)
       @test minpoly(c) == minpoly(R, representation_matrix(c))
     end
+  end
+
+  L, b = number_field(x^64 - 2, "b"; cached = false)
+  q = (ZZ(2)^256 + 1)//3
+  @test minpoly(q * b^32) == x^2 - 2 * q^2
+  @test minpoly(b^32 + q) == (x - q)^2 - 2
+  @test minpoly(L(q)) == x - q
+
+  # From the primes after 100: 101 divides the discriminant of x^2 - 101,
+  # 103 that of x^2 - 103; for x^2 - 10406, 10406 = 3 + 101 * 103, the lift
+  # x^2 - 3 is unchanged by 103 and must be rejected.
+  for c in (101, 103, 10406)
+    L, b = number_field(x^4 - c, "b"; cached = false)
+    @test Nemo._minpoly_multimodular(R, b^2, 100) == x^2 - c
+    @test Nemo._minpoly_multimodular(R, b, 100) == x^4 - c
   end
 end
 
