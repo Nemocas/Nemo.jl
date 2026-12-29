@@ -1263,8 +1263,12 @@ end
 The minimal polynomial of $a$.
 """
 function minpoly(Qx::QQPolyRing, a::AbsSimpleNumFieldElem)
-  f = minpoly(Qx, representation_matrix(a))
-  return f
+  # The characteristic polynomial of a is a power of the minimal polynomial
+  # (Cohen, "A Course in Computational Algebraic Number Theory", Section 4.3),
+  # which is separable. This is faster than the minimal polynomial of the
+  # representation matrix.
+  f = charpoly(Qx, a)
+  return divexact(f, gcd(f, derivative(f)))
 end
 
 function minpoly(a::AbsSimpleNumFieldElem)
