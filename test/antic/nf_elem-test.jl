@@ -410,6 +410,7 @@ end
   @test minpoly(K(1)) == x - 1
   @test degree(a^3) == 4
   @test degree(a^2 + 1) == 2
+  @test (@inferred minpoly(R, a^2)) == x^2 - 2
   k, z = cyclotomic_field(12; cached = false)
   @test minpoly(R, z + z^-1) == x^2 - 3
 

@@ -1307,7 +1307,6 @@ function _minpoly_multimodular(Qx::QQPolyRing, a::AbsSimpleNumFieldElem,
   d = -1
   m = ZZRingElem(1)
   c = ZZRingElem[]
-  previous = ZZRingElem[]
   while true
     p = next_prime(p)
     F = Native.GF(p; cached = false, check = false)
@@ -1321,18 +1320,20 @@ function _minpoly_multimodular(Qx::QQPolyRing, a::AbsSimpleNumFieldElem,
       d = degree(g)
       m = ZZRingElem(1)
       c = [ZZRingElem(0) for i in 0:d]
-      previous = ZZRingElem[]
     end
+    # false for the first prime of degree d, as g is monic and c is zero
+    unchanged = true
     for i in 0:d
-      c[i + 1] = crt(c[i + 1], m, data(coeff(g, i)), UInt(p))
+      ci = crt(c[i + 1], m, data(coeff(g, i)), UInt(p), true)
+      unchanged &= ci == c[i + 1]
+      c[i + 1] = ci
     end
     m *= p
-    s = [2 * ci > m ? ci - m : ci for ci in c]
-    if s == previous
-      mu = Qx([QQFieldElem(s[i + 1] * den^i, den^d) for i in 0:d])
+    if unchanged
+      dend = den^d
+      mu = Qx([QQFieldElem(ci * den^(i - 1), dend) for (i, ci) in enumerate(c)])
       is_zero(mu(a)) && return mu
     end
-    previous = s
   end
 end
 
