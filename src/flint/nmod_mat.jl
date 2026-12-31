@@ -338,9 +338,9 @@ function mul!(a::fpMatrix, b::fpFieldElem, c::fpMatrix)
   return mul!(a, c, b)
 end
 
-function addmul!(A::fpMatrix, B::fpMatrix, C::fpFieldElem, D::fpMatrix)
-  @ccall libflint.nmod_mat_scalar_addmul_ui(A::Ref{fpMatrix}, B::Ref{fpMatrix}, D::Ref{fpMatrix}, data(C)::UInt)::Nothing
-  return A
+function addmul!(a::fpMatrix, b::fpFieldElem, c::fpMatrix)
+  @ccall libflint.nmod_mat_scalar_addmul_ui(a::Ref{fpMatrix}, a::Ref{fpMatrix}, c::Ref{fpMatrix}, data(b)::UInt)::Nothing
+  return a
 end
 
 function Generic.add_one!(a::T, i::Int, j::Int) where T <: Zmodn_mat
