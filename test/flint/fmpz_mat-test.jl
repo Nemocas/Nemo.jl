@@ -1032,6 +1032,19 @@ end
   @test cat(A, A, dims = 1) == hcat(A, A)
   @test reduce(hcat, [A, A]) == hcat(A, A) # -> _hcat
   @test reduce(vcat, [A, A]) == vcat(A, A) # -> _vcat
+  @test reduce(hcat, [A, A]; init = B) == hcat(B, A, A)
+  @test reduce(vcat, [A, A]; init = B) == vcat(B, A, A)
+  hinit = zero_matrix(ZZ, nrows(A), 0)
+  vinit = zero_matrix(ZZ, 0, ncols(A))
+  @test reduce(hcat, ZZMatrix[]; init = hinit) === hinit
+  @test reduce(vcat, ZZMatrix[]; init = vinit) === vinit
+  @test reduce(hcat, [A, B]; dims = :, init = hinit) == hcat(A, B)
+  @test reduce(vcat, [A, B]; dims = :, init = vinit) == vcat(A, B)
+  @test reduce(hcat, [A, B]; dims = 1, init = hinit) == [hcat(A, B)]
+  @test reduce(vcat, [A, B]; dims = 1, init = vinit) == [vcat(A, B)]
+  @test_throws ErrorException reduce(hcat, [A]; init = C)
+  @test_throws ErrorException reduce(vcat, [A]; init = C)
+  @test reduce(vcat, [ZZ[1 2;] for i in 1:5]; init = zero_matrix(ZZ, 0, 2)) == ZZ[1 2; 1 2; 1 2; 1 2; 1 2]
   @test cat(A, A, dims = 2) == vcat(A, A)
   @test_throws ErrorException cat(A, A, dims = 3)
 
