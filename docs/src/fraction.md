@@ -1,9 +1,3 @@
-```@meta
-CurrentModule = Nemo
-CollapsedDocStrings = true
-DocTestSetup = Nemo.doctestsetup()
-```
-
 # Fraction fields
 
 Nemo allows the creation of fraction fields over any ring $R$. We don't require

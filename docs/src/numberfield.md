@@ -1,9 +1,3 @@
-```@meta
-CurrentModule = Nemo
-CollapsedDocStrings = true
-DocTestSetup = Nemo.doctestsetup()
-```
-
 # Number field arithmetic
 
 Number fields are provided in Nemo by FLINT.

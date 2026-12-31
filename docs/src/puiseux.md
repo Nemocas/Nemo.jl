@@ -1,9 +1,3 @@
-```@meta
-CurrentModule = Nemo
-CollapsedDocStrings = true
-DocTestSetup = Nemo.doctestsetup()
-```
-
 # Puiseux series
 
 Nemo allows the creation of Puiseux series over any computable ring $R$. Puiseux series

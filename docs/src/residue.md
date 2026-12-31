@@ -1,9 +1,3 @@
-```@meta
-CurrentModule = Nemo
-CollapsedDocStrings = true
-DocTestSetup = Nemo.doctestsetup()
-```
-
 # Residue rings
 
 Nemo allows the creation of residue rings of the form $R/(a)$ for an element

@@ -1,9 +1,3 @@
-```@meta
-CurrentModule = Nemo
-CollapsedDocStrings = true
-DocTestSetup = Nemo.doctestsetup()
-```
-
 # [Fixed precision complex balls](@id acb_field_section)
 
 Fixed precision complex ball arithmetic is supplied by FLINT which provides a

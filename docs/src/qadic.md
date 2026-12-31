@@ -1,9 +1,3 @@
-```@meta
-CurrentModule = Nemo
-CollapsedDocStrings = true
-DocTestSetup = Nemo.doctestsetup()
-```
-
 # Qadics
 
 Q-adic fields, that is, unramified extensions of p-adic fields, are provided in

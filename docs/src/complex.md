@@ -1,9 +1,3 @@
-```@meta
-CurrentModule = Nemo
-CollapsedDocStrings = true
-DocTestSetup = Nemo.doctestsetup()
-```
-
 # [Arbitrary precision complex balls](@id complex_field_section)
 
 Arbitrary precision complex ball arithmetic is supplied by FLINT which provides a

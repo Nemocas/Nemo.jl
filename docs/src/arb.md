@@ -1,9 +1,3 @@
-```@meta
-CurrentModule = Nemo
-CollapsedDocStrings = true
-DocTestSetup = Nemo.doctestsetup()
-```
-
 # [Fixed precision real balls](@id arb_field_section)
 
 Fixed precision real ball arithmetic is supplied by FLINT which provides a
