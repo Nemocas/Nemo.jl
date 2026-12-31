@@ -1639,30 +1639,6 @@ function Solve._can_solve_internal_no_check(::Solve.HermiteFormTrait, A::ZZMatri
   return fl, sol, K
 end
 
-# Allocate the result once for a full reduction. Let Base
-# handle dimensional reductions, which retain the reduced axes.
-function Base.reduce(::typeof(hcat), A::AbstractVector{ZZMatrix}; dims = :, kwargs...)
-  if dims isa Colon
-    isempty(kwargs) && return AbstractAlgebra._hcat(A)
-    init = get(kwargs, :init, nothing)
-    if init isa ZZMatrix && length(kwargs) == 1
-      return AbstractAlgebra._hcat(A; init)
-    end
-  end
-  return mapreduce(identity, hcat, A; dims, kwargs...)
-end
-
-function Base.reduce(::typeof(vcat), A::AbstractVector{ZZMatrix}; dims = :, kwargs...)
-  if dims isa Colon
-    isempty(kwargs) && return AbstractAlgebra._vcat(A)
-    init = get(kwargs, :init, nothing)
-    if init isa ZZMatrix && length(kwargs) == 1
-      return AbstractAlgebra._vcat(A; init)
-    end
-  end
-  return mapreduce(identity, vcat, A; dims, kwargs...)
-end
-
 function Base.cat(A::ZZMatrix...;dims)
   @assert dims == (1,2) || isa(dims, Int)
 
