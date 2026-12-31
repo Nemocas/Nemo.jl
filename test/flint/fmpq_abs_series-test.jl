@@ -75,53 +75,6 @@ end
   @test characteristic(R) == 0
 end
 
-@testset "QQAbsPowerSeriesRingElem.similar" begin
-  R, x = power_series_ring(QQ, 10, "x"; model=:capped_absolute)
-  S, y = power_series_ring(ZZ, 10, "y"; model=:capped_absolute)
-
-  for iters = 1:10
-    f = rand(R, 0:10, -10:10)
-    fz = rand(S, 0:10, -10:10)
-
-    g = similar(fz, QQ, "y")
-    h = similar(f, "y")
-    k = similar(f)
-    m = similar(fz, QQ, 5)
-    n = similar(f, 5)
-
-    @test isa(g, QQAbsPowerSeriesRingElem)
-    @test isa(h, QQAbsPowerSeriesRingElem)
-    @test isa(k, QQAbsPowerSeriesRingElem)
-    @test isa(m, QQAbsPowerSeriesRingElem)
-    @test isa(n, QQAbsPowerSeriesRingElem)
-
-    @test parent(g).S == :y
-    @test parent(h).S == :y
-
-    @test iszero(g)
-    @test iszero(h)
-    @test iszero(k)
-    @test iszero(m)
-    @test iszero(n)
-
-    @test parent(g) !== parent(f)
-    @test parent(h) !== parent(f)
-    @test parent(k) === parent(f)
-    @test parent(m) !== parent(f)
-    @test parent(n) !== parent(f)
-
-    p = similar(f, cached=false)
-    q = similar(f, "z", cached=false)
-    r = similar(f, "z", cached=false)
-    s = similar(f)
-    t = similar(f)
-
-    @test parent(p) === parent(f)
-    @test parent(q) !== parent(r)
-    @test parent(s) === parent(t)
-  end
-end
-
 @testset "QQAbsPowerSeriesRingElem.abs_series" begin
   f = abs_series(QQ, [1, 2, 3], 3, 5, "y")
 

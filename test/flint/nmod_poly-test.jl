@@ -165,21 +165,6 @@ end
   @test parent(g) !== parent(q)
 end
 
-@testset "zzModPolyRingElem.similar" begin
-  R, = residue_ring(ZZ, 23)
-
-  f = polynomial(R, [1, 2, 3])
-  g = similar(f)
-  h = similar(f, "y")
-
-  @test isa(g, zzModPolyRingElem)
-  @test isa(h, zzModPolyRingElem)
-
-  q = similar(g, cached=false)
-
-  @test parent(g) === parent(q)
-end
-
 @testset "zzModPolyRingElem.unary_ops" begin
   R, = residue_ring(ZZ, 23)
   Rx, x = polynomial_ring(R, "x")

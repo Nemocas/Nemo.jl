@@ -105,9 +105,9 @@ create one over the same ring with different dimensions `r x c` by calling
 `similar(M, r, c)`.
 
 The `similar` system is sophisticated enough to know that there is no native
-type provided by FLINT for matrices and polynomials over a number field.
-The system knows that in such cases it must create a generic matrix or
-polynomial over the given number field.
+type provided by FLINT for matrices over a number field.
+The system knows that in such cases it must create a generic matrix over the
+given number field.
 
 A great deal of thought went into the design of the `similar` system so that
 developers would not be required to implement similar for every pair of types

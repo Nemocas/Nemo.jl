@@ -103,28 +103,6 @@ characteristic(R::FqPolyRepRelPowerSeriesRing) = characteristic(base_ring(R))
 
 ###############################################################################
 #
-#   Similar
-#
-###############################################################################
-
-function similar(f::RelPowerSeriesRingElem, R::FqPolyRepField, max_prec::Int,
-    s::Symbol=var(parent(f)); cached::Bool=true)
-  par = FqPolyRepRelPowerSeriesRing(R, max_prec, s, cached)
-  z = FqPolyRepRelPowerSeriesRingElem(R)
-  if base_ring(f) === R && s == var(parent(f)) &&
-    f isa FqPolyRepRelPowerSeriesRingElem && max_precision(parent(f)) == max_prec
-    # steal parent in case it is not cached
-    z.parent = parent(f)
-  else
-    z.parent = par
-  end
-  z.prec = max_prec
-  z.val = max_prec
-  return z
-end
-
-###############################################################################
-#
 #   rel_series constructor
 #
 ###############################################################################

@@ -115,21 +115,6 @@ end
 
 ###############################################################################
 #
-#   Similar
-#
-###############################################################################
-
-function similar(f::RelPowerSeriesRingElem, R::FqField, max_prec::Int,
-    var::Symbol=var(parent(f)); cached::Bool=true)
-  z = FqRelPowerSeriesRingElem(R)
-  z.parent = FqRelPowerSeriesRing(R, max_prec, var, cached)
-  z.prec = max_prec
-  z.val = max_prec
-  return z
-end
-
-###############################################################################
-#
 #   rel_series constructor
 #
 ###############################################################################

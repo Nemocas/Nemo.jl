@@ -121,27 +121,6 @@ for (etype, rtype, ctype, mtype, brtype) in (
 
     ###############################################################################
     #
-    #   Similar
-    #
-    ###############################################################################
-
-    function similar(f::AbsPowerSeriesRingElem, R::($brtype), max_prec::Int,
-        s::Symbol=var(parent(f)); cached::Bool=true)
-      par = ($rtype)(R, max_prec, s, cached)
-      z = ($etype)(R)
-      if base_ring(f) === R && s == var(parent(f)) &&
-        f isa ($etype) && max_precision(parent(f)) == max_prec
-        # steal parent in case it is not cached
-        z.parent = parent(f)
-      else
-        z.parent = par
-      end
-      z.prec = max_prec
-      return z
-    end
-
-    ###############################################################################
-    #
     #   abs_series constructor
     #
     ###############################################################################

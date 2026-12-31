@@ -103,21 +103,6 @@ end
   @test parent(g) != parent(q)
 end
 
-@testset "ArbPolyRingElem.similar" begin
-  R = ArbField(53)
-
-  f = polynomial(R, [1, 2, 3])
-  g = similar(f)
-  h = similar(f, "y")
-
-  @test isa(g, ArbPolyRingElem)
-  @test isa(h, ArbPolyRingElem)
-
-  q = similar(g, cached=false)
-
-  @test parent(g) != parent(q)
-end
-
 @testset "ArbPolyRingElem.binary_ops" begin
   R, x = polynomial_ring(RR, "x")
 

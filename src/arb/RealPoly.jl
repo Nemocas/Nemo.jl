@@ -58,18 +58,6 @@ end
 
 ###############################################################################
 #
-#   Similar
-#
-###############################################################################
-
-function similar(f::PolyRingElem, R::RealField, var::VarName=var(parent(f)); cached::Bool=true)
-  z = RealPolyRingElem()
-  z.parent = RealPolyRing(R, Symbol(var), cached)
-  return z
-end
-
-###############################################################################
-#
 #   polynomial constructor
 #
 ###############################################################################

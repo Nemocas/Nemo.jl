@@ -103,21 +103,6 @@ end
   @test parent(g) != parent(q)
 end
 
-@testset "RealPolyRingElem.similar" begin
-  R = real_field()
-
-  f = polynomial(R, [1, 2, 3])
-  g = similar(f)
-  h = similar(f, "y")
-
-  @test isa(g, RealPolyRingElem)
-  @test isa(h, RealPolyRingElem)
-
-  q = similar(g, cached=false)
-
-  @test parent(g) != parent(q)
-end
-
 @testset "RealPolyRingElem.binary_ops" begin
   R, x = polynomial_ring(RR, "x")
 

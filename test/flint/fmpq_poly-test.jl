@@ -152,19 +152,6 @@ end
   @test parent(g) !== parent(q)
 end
 
-@testset "QQPolyRingElem.similar" begin
-  f = polynomial(QQ, [1, 2, 3])
-  g = similar(f)
-  h = similar(f, "y")
-
-  @test isa(g, QQPolyRingElem)
-  @test isa(h, QQPolyRingElem)
-
-  q = similar(g, cached=false)
-
-  @test parent(g) === parent(q)
-end
-
 @testset "QQPolyRingElem.binary_ops" begin
   S, y = polynomial_ring(QQ, "y")
 

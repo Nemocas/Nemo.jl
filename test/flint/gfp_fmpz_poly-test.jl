@@ -135,21 +135,6 @@ end
   @test parent(g) !== parent(q)
 end
 
-@testset "FpPolyRingElem.similar" begin
-  R = Native.GF(ZZ(23))
-
-  f = polynomial(R, [1, 2, 3])
-  g = similar(f)
-  h = similar(f, "y")
-
-  @test isa(g, FpPolyRingElem)
-  @test isa(h, FpPolyRingElem)
-
-  q = similar(g, cached=false)
-
-  @test parent(g) === parent(q)
-end
-
 @testset "FpPolyRingElem.binary_ops" begin
   R = Native.GF(ZZRingElem(123456789012345678949))
   S, x = polynomial_ring(R, "x")
