@@ -395,6 +395,57 @@ end
   @test base_ring(Mbb) == ZZ
 end
 
+@testset "AbsSimpleNumFieldElem.minpoly" begin
+  # Elements generating the field, a proper subfield and QQ, with their
+  # minimal polynomials; the rings of the results; integral and non-integral
+  # elements; and the minimal polynomial of the representation matrix, in
+  # fields of several degrees.
+  R, x = polynomial_ring(QQ, "x")
+  K, a = number_field(x^4 - 2, "a")
+  @test minpoly(a) == x^4 - 2
+  @test minpoly(a^2) == x^2 - 2
+  @test minpoly(a^2//3 + 1) == (x - 1)^2 - 2//9
+  @test minpoly(K(3//5)) == x - 3//5
+  @test minpoly(K(0)) == x
+  @test minpoly(K(1)) == x - 1
+  @test degree(a^3) == 4
+  @test degree(a^2 + 1) == 2
+  @test (@inferred minpoly(R, a^2)) == x^2 - 2
+  k, z = cyclotomic_field(12; cached = false)
+  @test minpoly(R, z + z^-1) == x^2 - 3
+
+  S, y = polynomial_ring(QQ, "y"; cached = false)
+  @test parent(minpoly(a)) === R
+  @test parent(minpoly(a, QQ)) === R
+  @test minpoly(S, a^2) == y^2 - 2 && parent(minpoly(S, a^2)) === S
+  Zx, t = polynomial_ring(ZZ, "t")
+  @test minpoly(Zx, a^2) == t^2 - 2 && parent(minpoly(Zx, a^2)) === Zx
+  @test minpoly(a^2, ZZ) isa ZZPolyRingElem
+  @test_throws ErrorException minpoly(Zx, a^2//3)
+
+  for f in [[x^n - 2 for n in (1, 2, 3, 5, 6, 12)]; 3*x^3 + x + 1//2]
+    L, b = number_field(f, "b"; cached = false)
+    for c in (b, b^2, b^3 - b^2//2 + 3, b^4 - 5*b^2, ZZ(2)^100 * b^6 // 3)
+      @test minpoly(c) == minpoly(R, representation_matrix(c))
+    end
+  end
+
+  L, b = number_field(x^64 - 2, "b"; cached = false)
+  q = (ZZ(2)^256 + 1)//3
+  @test minpoly(q * b^32) == x^2 - 2 * q^2
+  @test minpoly(b^32 + q) == (x - q)^2 - 2
+  @test minpoly(L(q)) == x - q
+
+  # From the primes after 100: 101 divides the discriminant of x^2 - 101,
+  # 103 that of x^2 - 103; for x^2 - 10406, 10406 = 3 + 101 * 103, the lift
+  # x^2 - 3 is unchanged by 103 and must be rejected.
+  for c in (101, 103, 10406)
+    L, b = number_field(x^4 - c, "b"; cached = false)
+    @test Nemo._minpoly_multimodular(R, b^2, 100) == x^2 - c
+    @test Nemo._minpoly_multimodular(R, b, 100) == x^4 - c
+  end
+end
+
 @testset "AbsSimpleNumFieldElem.Polynomials" begin
   R, x = polynomial_ring(QQ, "x")
   K, a = number_field(x^3 + 3x + 1, "a")

@@ -1263,8 +1263,78 @@ end
 The minimal polynomial of $a$.
 """
 function minpoly(Qx::QQPolyRing, a::AbsSimpleNumFieldElem)
-  f = minpoly(Qx, representation_matrix(a))
-  return f
+  # The characteristic polynomial f of a is mu^(n/d), for the minimal
+  # polynomial mu of a, of degree d dividing n = [K : Q] (Cohen, "A Course
+  # in Computational Algebraic Number Theory", Proposition 4.3.2). So d = 1
+  # for a rational, and d = n for any other a if n is prime.
+  if is_rational(a)
+    return gen(Qx) - coeff(a, 0)
+  end
+  if is_prime(degree(parent(a)))
+    return charpoly(Qx, a)
+  end
+  return _minpoly_multimodular(Qx, a, 1 << (Sys.WORD_SIZE - 2))
+end
+
+# The minimal polynomial mu of a, by Chinese remaindering of its reductions
+# modulo the primes after p0, stopped when a prime leaves the lift unchanged
+# (Dumas, Pernet and Wan, "Efficient computation of the characteristic
+# polynomial", ISSAC 2005, Section 4.2.1) and then certified.
+#
+# Let M = den * R, for the representation matrix R of a and den such that M
+# is integral, and mu_M the minimal polynomial of M, monic with integral
+# coefficients, mu(X) = mu_M(den X) / den^d. Modulo a prime p, the
+# characteristic polynomial of M is (mu_M mod p)^(n/d), and g_p = c/gcd(c, c')
+# for c that polynomial is a product of distinct irreducible factors of
+# mu_M mod p, so deg g_p <= d. Hence:
+# - if deg g_p = n, then d = n and mu is the characteristic polynomial of a;
+# - if g, monic of degree max(deg g_p), has g(a) = 0, then mu divides g, so
+#   g = mu;
+# - deg g_p = d implies g_p = mu_M mod p, as mu_M mod p is then squarefree.
+# The loop ends: g_p = mu_M mod p for every p not dividing n/d or the
+# discriminant of mu_M, which is not zero (mu is irreducible over Q, hence
+# separable); once the product of these primes exceeds twice the largest
+# coefficient of mu_M, the lift is mu_M, the next such prime leaves it
+# unchanged and the certificate holds. The primes stay below typemax(Int):
+# for the word size w, there are about 2^(w-2)/((w-1) log 2) primes between
+# p0 = 2^(w-2) and 2^(w-1), far more than the bits of mu_M and of its
+# discriminant need.
+function _minpoly_multimodular(Qx::QQPolyRing, a::AbsSimpleNumFieldElem,
+                               p0::Int)
+  n = degree(parent(a))
+  M, den = representation_matrix_q(a)
+  p = p0
+  d = -1
+  m = ZZRingElem(1)
+  c = ZZRingElem[]
+  while true
+    p = next_prime(p)
+    F = Native.GF(p; cached = false, check = false)
+    Fy, _ = polynomial_ring(F, :y; cached = false)
+    f = charpoly(Fy, map_entries(F, M))
+    g = divexact(f, gcd(f, derivative(f)))
+    degree(g) == n && return charpoly(Qx, a)
+    degree(g) < d && continue
+    if degree(g) > d
+      # the primes before were bad
+      d = degree(g)
+      m = ZZRingElem(1)
+      c = [ZZRingElem(0) for i in 0:d]
+    end
+    # false for the first prime of degree d, as g is monic and c is zero
+    unchanged = true
+    for i in 0:d
+      ci = crt(c[i + 1], m, data(coeff(g, i)), UInt(p), true)
+      unchanged &= ci == c[i + 1]
+      c[i + 1] = ci
+    end
+    m *= p
+    if unchanged
+      dend = den^d
+      mu = Qx([QQFieldElem(ci * den^(i - 1), dend) for (i, ci) in enumerate(c)])
+      is_zero(mu(a)) && return mu
+    end
+  end
 end
 
 function minpoly(a::AbsSimpleNumFieldElem)
